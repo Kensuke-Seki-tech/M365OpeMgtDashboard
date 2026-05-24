@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M365 OpsClear – EO・Teamsチームリーダ向け</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #e2e2e2; min-height: 100vh; font-size: 12px; }
+
+  .nav { background: #13191f; border-bottom: 1px solid #21262d; padding: 0 18px; height: 48px; display: flex; align-items: center; justify-content: space-between; }
+  .nav-logo { font-size: 15px; font-weight: 700; color: #4fc3f7; }
+  .nav-logo span { color: #81c784; }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .role-badge { background: #1c3a1c; color: #81c784; font-size: 11px; padding: 3px 10px; border-radius: 12px; border: 1px solid #2d6a2d; }
+  .role-switch { background: #1a2235; color: #888; font-size: 11px; padding: 3px 10px; border-radius: 12px; border: 1px solid #2a3040; cursor: pointer; text-decoration: none; }
+  .role-switch:hover { color: #aaa; border-color: #3a4050; }
+  .sel { background: #1a2235; color: #aaa; font-size: 11px; padding: 3px 9px; border-radius: 6px; border: 1px solid #21262d; }
+
+  .info-bar { background: #0f1318; border-bottom: 1px solid #21262d; padding: 5px 18px; display: flex; align-items: center; gap: 16px; font-size: 10px; color: #555; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+  .dot-ok   { background: #81c784; box-shadow: 0 0 3px #81c784; }
+  .dot-warn { background: #ffb74d; box-shadow: 0 0 3px #ffb74d; }
+
+  .main { padding: 14px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 1300px; }
+
+  .card { background: #13191f; border: 1px solid #21262d; border-radius: 8px; padding: 13px 15px; }
+  .card-title { font-size: 11px; font-weight: 600; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; }
+  .tag { font-size: 10px; color: #444; background: #1c2228; padding: 1px 7px; border-radius: 8px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+
+  .blue { color: #4fc3f7; } .green { color: #81c784; }
+  .orange { color: #ffb74d; } .red { color: #ef9a9a; }
+  .muted { color: #555; } .purple { color: #ce93d8; }
+  .ai-color { color: #ff7043; }
+
+  .badge { font-size: 9px; padding: 1px 6px; border-radius: 8px; font-weight: 600; }
+  .badge-green  { background: rgba(129,199,132,0.15); color: #81c784; }
+
+  /* ─── Member license ─── */
+  .lic-member-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .lic-stat { background: #1c2228; border-radius: 6px; padding: 10px 12px; text-align: center; }
+  .lic-stat-num { font-size: 24px; font-weight: 800; line-height: 1; }
+  .lic-stat-lbl { font-size: 10px; color: #666; margin-top: 3px; }
+  .member-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .member-table th { text-align: left; color: #555; font-size: 10px; padding: 3px 6px; border-bottom: 1px solid #21262d; font-weight: 400; }
+  .member-table td { padding: 6px 6px; border-bottom: 1px solid #1a1f26; vertical-align: middle; }
+  .member-table tr:last-child td { border-bottom: none; }
+  .lic-bar-cell { display: flex; height: 10px; border-radius: 3px; overflow: hidden; gap: 1px; }
+  .lic-bar-seg { display: flex; align-items: center; justify-content: center; font-size: 8px; color: rgba(255,255,255,0.75); border-radius: 1px; }
+
+  /* ─── Quarterly pie charts ─── */
+  .pie-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .pie-item { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .pie-label { font-size: 11px; font-weight: 600; color: #ccc; }
+  .pie-sub   { font-size: 10px; color: #555; margin-top: -4px; }
+  .pie { border-radius: 50%; flex-shrink: 0; }
+  .pie-legend { display: flex; flex-direction: column; gap: 3px; width: 100%; }
+  .pie-leg-item { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #888; }
+  .pie-leg-dot { width: 7px; height: 7px; border-radius: 2px; flex-shrink: 0; }
+  .pie-leg-pct { margin-left: auto; font-weight: 600; font-size: 10px; }
+
+  /* ─── Ops trend chart ─── */
+  .ops-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .ops-chart-title { font-size: 11px; font-weight: 600; color: #ccc; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .stacked-chart { display: flex; align-items: flex-end; gap: 8px; height: 130px; border-bottom: 1px solid #21262d; padding: 0 2px; position: relative; }
+  .stacked-chart::before {
+    content: '';
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    background: repeating-linear-gradient(to bottom, transparent, transparent calc(25% - 0.5px), rgba(255,255,255,0.04) calc(25% - 0.5px), rgba(255,255,255,0.04) 25%);
+    pointer-events: none;
+  }
+  .s-group { flex: 1; display: flex; flex-direction: column; align-items: stretch; position: relative; }
+  .s-total-lbl { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 8px; color: #666; white-space: nowrap; }
+  .s-bars { display: flex; flex-direction: column-reverse; width: 100%; gap: 1px; }
+  .chart-months { display: flex; gap: 8px; margin-top: 5px; }
+  .chart-month-lbl { flex: 1; text-align: center; font-size: 9px; color: #555; }
+  .chart-legend { display: flex; gap: 14px; margin-top: 8px; }
+  .chart-leg-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #777; }
+  .chart-leg-dot { width: 8px; height: 8px; border-radius: 2px; }
+  .ops-y-labels { display: flex; flex-direction: column; justify-content: space-between; height: 130px; padding-right: 4px; }
+  .y-lbl { font-size: 8px; color: #444; text-align: right; }
+  .ops-chart-inner { display: flex; gap: 0; }
+
+  /* ─── Top AI users ─── */
+  .ai-user-table { width: 100%; border-collapse: collapse; }
+  .ai-user-table th { text-align: left; color: #555; font-size: 10px; padding: 3px 6px; border-bottom: 1px solid #21262d; font-weight: 400; }
+  .ai-user-table td { padding: 6px 6px; border-bottom: 1px solid #1a1f26; vertical-align: middle; }
+  .ai-user-table tr:last-child td { border-bottom: none; }
+  .rank { font-size: 13px; font-weight: 800; width: 20px; text-align: center; }
+  .rank-1 { color: #ffd700; } .rank-2 { color: #c0c0c0; } .rank-3 { color: #cd7f32; } .rank-other { color: #555; }
+  .avatar { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; margin-right: 5px; }
+  .use-bar { display: flex; align-items: center; gap: 5px; }
+  .use-track { width: 70px; background: #1c2228; border-radius: 2px; height: 6px; }
+  .use-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #4fc3f7, #81c784); }
+
+  /* ─── Trend ─── */
+  .trend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .trend-item { display: flex; gap: 9px; padding: 9px 11px; background: #1c2228; border-radius: 6px; border-left: 3px solid #21262d; }
+  .trend-item.up   { border-left-color: #81c784; }
+  .trend-item.info { border-left-color: #4fc3f7; }
+  .trend-item.ai   { border-left-color: #ff7043; }
+  .t-icon { font-size: 14px; flex-shrink: 0; line-height: 1.5; }
+  .t-title { font-size: 11px; font-weight: 600; color: #ccc; margin-bottom: 2px; }
+  .t-desc  { font-size: 10px; color: #666; line-height: 1.5; }
+  .hl   { font-weight: 700; }
+  .hl.g { color: #81c784; } .hl.o { color: #ffb74d; } .hl.b { color: #4fc3f7; } .hl.a { color: #ff7043; }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-logo">M365 <span>OpsClear</span></div>
+  <div class="nav-right">
+    <select class="sel"><option>🏭 事業会社A社</option><option>🏭 部品メーカーB社</option></select>
+    <select class="sel"><option>FY2026</option><option>FY2025</option></select>
+    <div class="role-badge">⚙️ EO・Teamsチームリーダ向け</div>
+    <a href="index.html" class="role-switch">👔 経営層ビューへ</a>
+  </div>
+</div>
+
+<div class="info-bar">
+  <span><span class="dot dot-ok"></span>Graph API 正常接続</span>
+  <span><span class="dot dot-ok"></span>A社 09:00取得</span>
+  <span><span class="dot dot-warn"></span>C社 同意再取得 要</span>
+  <span style="margin-left:auto;">2026-05-24　次回取得: 21:00</span>
+</div>
+
+<div class="main">
+
+  <!-- ══ 1. EO・Teamsチーム メンバーライセンス ══ -->
+  <div class="card">
+    <div class="card-title">EO・Teamsチーム　メンバーライセンス <span class="tag">配下メンバー 28名</span></div>
+    <div class="lic-member-grid">
+      <div class="lic-stat">
+        <div class="lic-stat-num purple">10</div>
+        <div class="lic-stat-lbl">E5 席</div>
+      </div>
+      <div class="lic-stat">
+        <div class="lic-stat-num blue">12</div>
+        <div class="lic-stat-lbl">E3 + Copilot</div>
+      </div>
+      <div class="lic-stat">
+        <div class="lic-stat-num orange">6</div>
+        <div class="lic-stat-lbl">E3 のみ</div>
+      </div>
+    </div>
+    <table class="member-table">
+      <thead>
+        <tr><th>サブチーム</th><th>人数</th><th>ライセンス構成（E5 / E3+Cop / E3）</th><th>Copilot付与率</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>EO設計グループ</td>
+          <td class="blue" style="font-weight:700;">9名</td>
+          <td><div class="lic-bar-cell"><div class="lic-bar-seg" style="flex:4; background:#ce93d8;">E5×4</div><div class="lic-bar-seg" style="flex:4; background:#4fc3f7;">E3+C×4</div><div class="lic-bar-seg" style="flex:1; background:#555;">E3×1</div></div></td>
+          <td class="green">89%</td>
+        </tr>
+        <tr>
+          <td>Teams運用グループ</td>
+          <td class="blue" style="font-weight:700;">8名</td>
+          <td><div class="lic-bar-cell"><div class="lic-bar-seg" style="flex:4; background:#ce93d8;">E5×4</div><div class="lic-bar-seg" style="flex:4; background:#4fc3f7;">E3+C×4</div></div></td>
+          <td class="green">100%</td>
+        </tr>
+        <tr>
+          <td>サポート・研修グループ</td>
+          <td class="blue" style="font-weight:700;">7名</td>
+          <td><div class="lic-bar-cell"><div class="lic-bar-seg" style="flex:2; background:#ce93d8;">E5×2</div><div class="lic-bar-seg" style="flex:3; background:#4fc3f7;">E3+C×3</div><div class="lic-bar-seg" style="flex:2; background:#555;">E3×2</div></div></td>
+          <td class="orange">71%</td>
+        </tr>
+        <tr>
+          <td>ガバナンス管理グループ</td>
+          <td class="blue" style="font-weight:700;">4名</td>
+          <td><div class="lic-bar-cell"><div class="lic-bar-seg" style="flex:1; background:#4fc3f7;">E3+C×1</div><div class="lic-bar-seg" style="flex:3; background:#555;">E3×3</div></div></td>
+          <td class="red">25%</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:8px; font-size:10px; color:#666; padding:5px 8px; background:#1c2228; border-radius:5px;">
+      Copilot付与率 全体 <span class="green">79%（22/28名）</span>　｜　未付与 6名（ガバナンス管理G 3名・設計G 1名・研修G 2名）
+    </div>
+  </div>
+
+  <!-- ══ 2. 業務工数 四半期別円グラフ ══ -->
+  <div class="card">
+    <div class="card-title">業務工数内訳 <span class="tag">1Qごとの推移 / 問い合わせ・定型作業・会議・その他・AI開発</span></div>
+    <div class="pie-row">
+
+      <!-- Q1: 38/32/20/10  420h -->
+      <div class="pie-item">
+        <div class="pie-label">FY26 Q1</div>
+        <div class="pie-sub">420h/月</div>
+        <div class="pie" style="width:88px; height:88px; background:conic-gradient(#4fc3f7 0% 38%, #81c784 38% 70%, #ffb74d 70% 90%, #ce93d8 90% 100%);"></div>
+        <div class="pie-legend">
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#4fc3f7;"></div>問合わせ<span class="pie-leg-pct blue">38%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#81c784;"></div>定型作業<span class="pie-leg-pct green">32%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#ffb74d;"></div>会議<span class="pie-leg-pct orange">20%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#ce93d8;"></div>その他<span class="pie-leg-pct purple">10%</span></div>
+        </div>
+      </div>
+
+      <!-- Q2: 32/26/20/10/12  390h -->
+      <div class="pie-item">
+        <div class="pie-label">FY26 Q2</div>
+        <div class="pie-sub">390h/月</div>
+        <div class="pie" style="width:88px; height:88px; background:conic-gradient(#4fc3f7 0% 32%, #81c784 32% 58%, #ffb74d 58% 78%, #ce93d8 78% 88%, #ff7043 88% 100%);"></div>
+        <div class="pie-legend">
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#4fc3f7;"></div>問合わせ<span class="pie-leg-pct blue">32%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#81c784;"></div>定型作業<span class="pie-leg-pct green">26%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#ffb74d;"></div>会議<span class="pie-leg-pct orange">20%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#ce93d8;"></div>その他<span class="pie-leg-pct purple">10%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#ff7043;"></div>AI開発<span class="pie-leg-pct ai-color">12%</span></div>
+        </div>
+      </div>
+
+      <!-- Q3: 24/20/18/10/28  355h -->
+      <div class="pie-item">
+        <div class="pie-label">FY26 Q3</div>
+        <div class="pie-sub">355h/月</div>
+        <div class="pie" style="width:88px; height:88px; background:conic-gradient(#4fc3f7 0% 24%, #81c784 24% 44%, #ffb74d 44% 62%, #ce93d8 62% 72%, #ff7043 72% 100%);"></div>
+        <div class="pie-legend">
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#4fc3f7;"></div>問合わせ<span class="pie-leg-pct blue">24%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#81c784;"></div>定型作業<span class="pie-leg-pct green">20%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#ffb74d;"></div>会議<span class="pie-leg-pct orange">18%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#ce93d8;"></div>その他<span class="pie-leg-pct purple">10%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#ff7043;"></div>AI開発<span class="pie-leg-pct ai-color">28%</span></div>
+        </div>
+      </div>
+
+      <!-- Q4 forecast: 18/16/14/10/42  310h -->
+      <div class="pie-item" style="opacity:.72;">
+        <div class="pie-label">Q4 <span style="font-size:9px;color:#555;">(予)</span></div>
+        <div class="pie-sub">310h/月</div>
+        <div class="pie" style="width:88px; height:88px; background:conic-gradient(#4fc3f7 0% 18%, #81c784 18% 34%, #ffb74d 34% 48%, #ce93d8 48% 58%, #ff7043 58% 100%); border:1px dashed #444; border-radius:50%;"></div>
+        <div class="pie-legend">
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#4fc3f7;"></div>問合わせ<span class="pie-leg-pct blue">18%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#81c784;"></div>定型作業<span class="pie-leg-pct green">16%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#ffb74d;"></div>会議<span class="pie-leg-pct orange">14%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#ce93d8;"></div>その他<span class="pie-leg-pct purple">10%</span></div>
+          <div class="pie-leg-item"><div class="pie-leg-dot" style="background:#ff7043;"></div>AI開発<span class="pie-leg-pct ai-color">42%</span></div>
+        </div>
+      </div>
+
+    </div>
+    <div style="margin-top:10px; padding:6px 10px; background:#1c2228; border-radius:5px; font-size:10px; color:#777;">
+      AI開発業務 Q2より新設 → Q4予 <span class="ai-color" style="font-weight:700;">42%</span> へ急拡大。問い合わせ・定型作業（Q1合計70% → Q4予34%）のAI代替が進行中。
+    </div>
+  </div>
+
+  <!-- ══ 3. 運用作業 6ヶ月推移グラフ（全幅） ══ -->
+  <div class="card" style="grid-column: 1 / 3;">
+    <div class="card-title">
+      運用作業　問い合わせ・作業件数の推移
+      <span class="tag">直近6ヶ月 / 人手対応 vs AI対応</span>
+    </div>
+    <div class="ops-charts">
+
+      <!-- 問い合わせ件数 -->
+      <div>
+        <div class="ops-chart-title">
+          <span>📨 問い合わせ件数</span>
+          <span style="font-size:10px; color:#555; font-weight:400;">12月 1,280件 → 5月 1,380件　AI対応率 <span class="green">33%</span></span>
+        </div>
+        <div class="ops-chart-inner">
+          <div class="ops-y-labels">
+            <div class="y-lbl">1,400</div><div class="y-lbl">1,050</div>
+            <div class="y-lbl">700</div><div class="y-lbl">350</div><div class="y-lbl">0</div>
+          </div>
+          <div style="flex:1;">
+            <div class="stacked-chart">
+              <div class="s-group"><div class="s-total-lbl">1,280</div><div class="s-bars"><div style="height:113px; background:#2a4a7a; border-radius:2px 2px 0 0;"></div><div style="height:8px; background:#4fc3f7;"></div></div></div>
+              <div class="s-group"><div class="s-total-lbl">1,270</div><div class="s-bars"><div style="height:108px; background:#2a4a7a; border-radius:2px 2px 0 0;"></div><div style="height:11px; background:#4fc3f7;"></div></div></div>
+              <div class="s-group"><div class="s-total-lbl">1,280</div><div class="s-bars"><div style="height:104px; background:#2a4a7a; border-radius:2px 2px 0 0;"></div><div style="height:17px; background:#4fc3f7;"></div></div></div>
+              <div class="s-group"><div class="s-total-lbl">1,300</div><div class="s-bars"><div style="height:98px; background:#2a4a7a; border-radius:2px 2px 0 0;"></div><div style="height:24px; background:#4fc3f7;"></div></div></div>
+              <div class="s-group"><div class="s-total-lbl">1,330</div><div class="s-bars"><div style="height:92px; background:#2a4a7a; border-radius:2px 2px 0 0;"></div><div style="height:33px; background:#4fc3f7;"></div></div></div>
+              <div class="s-group"><div class="s-total-lbl" style="color:#ccc; font-weight:600;">1,380</div><div class="s-bars"><div style="height:87px; background:#2a4a7a; border-radius:2px 2px 0 0;"></div><div style="height:43px; background:#4fc3f7;"></div></div></div>
+            </div>
+            <div class="chart-months"><div class="chart-month-lbl">12月</div><div class="chart-month-lbl">1月</div><div class="chart-month-lbl">2月</div><div class="chart-month-lbl">3月</div><div class="chart-month-lbl">4月</div><div class="chart-month-lbl">5月</div></div>
+            <div style="display:flex; gap:8px; margin-top:6px; font-size:9px; text-align:center;">
+              <div style="flex:1; color:#555;">人1,200<br>AI 80</div><div style="flex:1; color:#555;">人1,150<br>AI 120</div>
+              <div style="flex:1; color:#555;">人1,100<br>AI 180</div><div style="flex:1; color:#555;">人1,040<br>AI 260</div>
+              <div style="flex:1; color:#555;">人 980<br>AI 350</div><div style="flex:1; color:#ccc; font-weight:600;">人 920<br><span class="blue">AI 460</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <div class="chart-leg-item"><div class="chart-leg-dot" style="background:#2a4a7a;"></div>人手対応</div>
+          <div class="chart-leg-item"><div class="chart-leg-dot" style="background:#4fc3f7;"></div>AI対応</div>
+        </div>
+      </div>
+
+      <!-- 作業件数 -->
+      <div>
+        <div class="ops-chart-title">
+          <span>🔧 作業件数</span>
+          <span style="font-size:10px; color:#555; font-weight:400;">12月 880件 → 5月 1,020件　AI対応率 <span class="green">37%</span></span>
+        </div>
+        <div class="ops-chart-inner">
+          <div class="ops-y-labels">
+            <div class="y-lbl">1,100</div><div class="y-lbl">825</div>
+            <div class="y-lbl">550</div><div class="y-lbl">275</div><div class="y-lbl">0</div>
+          </div>
+          <div style="flex:1;">
+            <div class="stacked-chart">
+              <div class="s-group"><div class="s-total-lbl">880</div><div class="s-bars"><div style="height:104px; background:#1e4a2e; border-radius:2px 2px 0 0;"></div><div style="height:8px; background:#81c784;"></div></div></div>
+              <div class="s-group"><div class="s-total-lbl">880</div><div class="s-bars"><div style="height:101px; background:#1e4a2e; border-radius:2px 2px 0 0;"></div><div style="height:11px; background:#81c784;"></div></div></div>
+              <div class="s-group"><div class="s-total-lbl">900</div><div class="s-bars"><div style="height:97px; background:#1e4a2e; border-radius:2px 2px 0 0;"></div><div style="height:18px; background:#81c784;"></div></div></div>
+              <div class="s-group"><div class="s-total-lbl">920</div><div class="s-bars"><div style="height:92px; background:#1e4a2e; border-radius:2px 2px 0 0;"></div><div style="height:25px; background:#81c784;"></div></div></div>
+              <div class="s-group"><div class="s-total-lbl">960</div><div class="s-bars"><div style="height:87px; background:#1e4a2e; border-radius:2px 2px 0 0;"></div><div style="height:36px; background:#81c784;"></div></div></div>
+              <div class="s-group"><div class="s-total-lbl" style="color:#ccc; font-weight:600;">1,020</div><div class="s-bars"><div style="height:82px; background:#1e4a2e; border-radius:2px 2px 0 0;"></div><div style="height:48px; background:#81c784;"></div></div></div>
+            </div>
+            <div class="chart-months"><div class="chart-month-lbl">12月</div><div class="chart-month-lbl">1月</div><div class="chart-month-lbl">2月</div><div class="chart-month-lbl">3月</div><div class="chart-month-lbl">4月</div><div class="chart-month-lbl">5月</div></div>
+            <div style="display:flex; gap:8px; margin-top:6px; font-size:9px; text-align:center;">
+              <div style="flex:1; color:#555;">人820<br>AI 60</div><div style="flex:1; color:#555;">人790<br>AI 90</div>
+              <div style="flex:1; color:#555;">人760<br>AI140</div><div style="flex:1; color:#555;">人720<br>AI200</div>
+              <div style="flex:1; color:#555;">人680<br>AI280</div><div style="flex:1; color:#ccc; font-weight:600;">人640<br><span class="green">AI380</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <div class="chart-leg-item"><div class="chart-leg-dot" style="background:#1e4a2e;"></div>人手対応</div>
+          <div class="chart-leg-item"><div class="chart-leg-dot" style="background:#81c784;"></div>AI対応</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ 4. Copilot活用ユーザー TOP5 ══ -->
+  <div class="card">
+    <div class="card-title">Copilot 活用ユーザー TOP 5 <span class="tag">月間利用回数</span></div>
+    <table class="ai-user-table">
+      <thead>
+        <tr><th>順位</th><th>ユーザー</th><th>サブチーム</th><th>月間利用回数</th><th>主な利用機能</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="rank rank-1">1</span></td>
+          <td><span class="avatar" style="background:#2a2a1a; color:#ffd700;">鈴</span>鈴木 太郎</td>
+          <td class="muted">EO設計</td>
+          <td><div class="use-bar"><div class="use-track"><div class="use-fill" style="width:100%;"></div></div><span class="green" style="font-weight:700;">241回</span></div></td>
+          <td style="color:#666; font-size:10px;">チャット・ドキュメント生成</td>
+        </tr>
+        <tr>
+          <td><span class="rank rank-2">2</span></td>
+          <td><span class="avatar" style="background:#1a1a2a; color:#c0c0c0;">佐</span>佐藤 次郎</td>
+          <td class="muted">Teams運用</td>
+          <td><div class="use-bar"><div class="use-track"><div class="use-fill" style="width:83%;"></div></div><span class="blue" style="font-weight:700;">201回</span></div></td>
+          <td style="color:#666; font-size:10px;">AIエージェント・Power Automate</td>
+        </tr>
+        <tr>
+          <td><span class="rank rank-3">3</span></td>
+          <td><span class="avatar" style="background:#1a1a2a; color:#cd7f32;">高</span>高橋 三郎</td>
+          <td class="muted">サポート・研修</td>
+          <td><div class="use-bar"><div class="use-track"><div class="use-fill" style="width:72%;"></div></div><span class="orange" style="font-weight:700;">174回</span></div></td>
+          <td style="color:#666; font-size:10px;">Teams会議要約・議事録</td>
+        </tr>
+        <tr>
+          <td><span class="rank rank-other">4</span></td>
+          <td><span class="avatar" style="background:#1a2235; color:#4fc3f7;">田</span>田中 花子</td>
+          <td class="muted">EO設計</td>
+          <td><div class="use-bar"><div class="use-track"><div class="use-fill" style="width:65%;"></div></div><span style="font-weight:700;">158回</span></div></td>
+          <td style="color:#666; font-size:10px;">Excel分析・チャット</td>
+        </tr>
+        <tr>
+          <td><span class="rank rank-other">5</span></td>
+          <td><span class="avatar" style="background:#1a2235; color:#4fc3f7;">渡</span>渡辺 さくら</td>
+          <td class="muted">Teams運用</td>
+          <td><div class="use-bar"><div class="use-track"><div class="use-fill" style="width:58%;"></div></div><span style="font-weight:700;">140回</span></div></td>
+          <td style="color:#666; font-size:10px;">ドキュメント生成・会議要約</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:8px; padding:5px 8px; background:#1c2228; border-radius:5px; font-size:10px; color:#666;">
+      チーム平均 <span class="blue">136回/月</span>　TOP5平均 <span class="green">183回/月</span>　未利用メンバー <span class="orange">6名</span>
+    </div>
+  </div>
+
+  <!-- ══ 5. 傾向分析 ══ -->
+  <div class="card">
+    <div class="card-title">傾向分析 <span class="tag">AIによる自動集計</span></div>
+    <div class="trend-grid">
+      <div class="trend-item up">
+        <div class="t-icon">📈</div>
+        <div>
+          <div class="t-title">AI対応件数が6ヶ月で急増</div>
+          <div class="t-desc">問い合わせAI対応: 80件→<span class="hl g">460件（+475%）</span><br>作業AI対応: 60件→<span class="hl g">380件（+533%）</span><br>人手対応は着実に減少しており、AI移行が加速している。</div>
+        </div>
+      </div>
+      <div class="trend-item up">
+        <div class="t-icon">🥧</div>
+        <div>
+          <div class="t-title">業務構成の転換が進行中</div>
+          <div class="t-desc">問い合わせ・定型作業がQ1合計<span class="hl g">70% → Q4予34%</span>へ低下。AI開発業務がQ2より新設・急拡大し、チームの業務性質が変化している。</div>
+        </div>
+      </div>
+      <div class="trend-item info">
+        <div class="t-icon">👤</div>
+        <div>
+          <div class="t-title">鈴木・佐藤がAI活用でチームをリード</div>
+          <div class="t-desc">TOP2の利用回数はそれぞれ<span class="hl b">241回・201回</span>とチーム平均136回を大幅に上回る。佐藤のPower Automate連動は横展開の好事例。</div>
+        </div>
+      </div>
+      <div class="trend-item ai">
+        <div class="t-icon">🤖</div>
+        <div>
+          <div class="t-title">AI開発業務がQ2から本格化</div>
+          <div class="t-desc">AI開発の業務比率がQ2（<span class="hl a">12%</span>）→Q3（<span class="hl a">28%</span>）→Q4予（<span class="hl a">42%</span>）へ急拡大。ルーティン業務のAI化が進むにつれ、チームの主業務がAI開発・展開へシフトしている。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
